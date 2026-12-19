@@ -1,0 +1,249 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>SEASONAL TALE</title>
+<meta name="claude:search" content="「SEASONAL TALE」冬の特別版。はじめるを押すとスマホのカメラが起動し、手を振ったり歩いたりする3Dのサンタクロースが目の前の景色に重なって現れます。サンタをドラッグで動かし、タップするとセリフが出ます。カメラ映像は端末内だけで使われます。">
+<style>
+:root{--bg1:#e3eefb;--bg2:#fbeef3;--ac:#e0566b;--ink:#3b3f58;--card:#ffffffd9;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){--bg1:#1d2540;--bg2:#2e2440;--ink:#eef0fa;--card:#2b3152d9}}
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+html,body{margin:0;height:100%}
+body{font-family:"Hiragino Maru Gothic ProN","Yu Gothic",system-ui,sans-serif;color:var(--ink);background:linear-gradient(160deg,var(--bg1),var(--bg2));overflow:hidden}
+#snow{position:fixed;inset:0;pointer-events:none;overflow:hidden}
+#snow i{position:absolute;top:-10%;font-style:normal;opacity:.7;animation:fall linear infinite}
+@keyframes fall{to{transform:translateY(115vh) rotate(360deg)}}
+#title{position:relative;height:100%;max-width:640px;margin:0 auto;padding:14px;display:flex;flex-direction:column;gap:12px;text-align:center}
+h1{font-size:2.2em;letter-spacing:.08em;margin:9vh 0 0}
+.big{font-size:5em}
+.btn{border:0;border-radius:999px;padding:14px 22px;font:inherit;font-weight:700;background:var(--ac);color:#fff;min-height:52px;cursor:pointer;box-shadow:0 4px 0 #0002}
+.btn:active{transform:translateY(3px);box-shadow:none}
+.btn.alt{background:var(--card);color:var(--ink)}
+#stage{position:fixed;inset:0;z-index:5;background:linear-gradient(160deg,var(--bg1),var(--bg2));touch-action:none}
+#stage video,#stage canvas{position:absolute;inset:0;width:100%;height:100%;object-fit:cover}
+#ui{position:absolute;left:0;right:0;display:flex;gap:8px;justify-content:center;padding:12px}
+#top{top:0;padding-top:calc(12px + env(safe-area-inset-top,0px));justify-content:space-between}
+#bot{bottom:0;padding-bottom:calc(14px + env(safe-area-inset-bottom,0px))}
+#msg{position:absolute;left:50%;top:calc(70px + env(safe-area-inset-top,0px));transform:translateX(-50%);max-width:88%;background:var(--card);color:var(--ink);padding:10px 16px;border-radius:18px;font-weight:700;display:none;text-align:center}
+#note{background:var(--card);color:var(--ink);border-radius:14px;padding:6px 12px;font-size:.8em;align-self:center}
+#perm{position:fixed;inset:0;z-index:4;display:flex;align-items:center;justify-content:center;padding:16px;background:linear-gradient(160deg,var(--bg1),var(--bg2));animation:in .35s ease}
+@keyframes in{from{opacity:0;transform:translateY(14px)}}
+.pcard{width:100%;max-width:400px;background:var(--card);backdrop-filter:blur(10px);border-radius:28px;padding:22px 20px;text-align:center;box-shadow:0 12px 34px #0002;display:flex;flex-direction:column;gap:10px;max-height:100%;overflow-y:auto}
+.pcard h2{margin:0;font-size:1.3em}.pcard p{margin:0;opacity:.85}
+.ring{position:relative;width:110px;height:110px;margin:0 auto;border-radius:50%;background:radial-gradient(circle,#fff8,#ffd6de88);display:flex;align-items:center;justify-content:center;font-size:3em}
+.ring::before{content:"";position:absolute;inset:-8px;border-radius:50%;border:3px dashed var(--ac);animation:spin 14s linear infinite}
+.ring b{position:absolute;right:-6px;bottom:-4px;font-size:.6em}
+@keyframes spin{to{transform:rotate(360deg)}}
+.pcard ul{list-style:none;margin:0;padding:0;text-align:left;font-size:.92em;display:grid;gap:6px}
+.pcard li{background:#ffffff80;border-radius:14px;padding:8px 12px}
+.chip{align-self:center;font-size:.8em;font-weight:700;padding:4px 12px;border-radius:999px;background:#ccc;color:#333}
+.chip[data-s=granted]{background:#bfe8cb}.chip[data-s=denied]{background:#f5c0c6}.chip[data-s=prompt]{background:#ffe9b0}
+#deny{background:#f5c0c633;border:2px solid #f5c0c6;border-radius:14px;padding:10px;font-size:.88em;text-align:left}
+.lnk{border:0;background:none;color:var(--ink);font:inherit;opacity:.7;padding:8px;cursor:pointer}
+#chat{display:flex;gap:6px;width:100%}#chat input{flex:1;min-width:0;border:0;border-radius:999px;padding:0 16px;min-height:52px;font:inherit;font-size:16px;background:var(--card);color:var(--ink)}
+#msg{font-size:1.05em;pointer-events:none;min-width:3em}
+svg{width:24px;height:24px;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round;flex:none}
+body{font-family:-apple-system,BlinkMacSystemFont,"Hiragino Sans","Yu Gothic UI",system-ui,sans-serif;overscroll-behavior:none;-webkit-user-select:none;user-select:none}
+input{-webkit-user-select:text;user-select:text}
+:root{--flake:#fff}
+#snow i{width:.45em;height:.45em;border-radius:50%;background:var(--flake);box-shadow:0 0 6px #7f9acc88}
+.btn{border-radius:16px;box-shadow:none;letter-spacing:.02em;transition:transform .12s,opacity .12s}.btn:active{transform:scale(.97);box-shadow:none}
+#title{padding:calc(20px + env(safe-area-inset-top,0px)) 20px calc(20px + env(safe-area-inset-bottom,0px));gap:14px;align-items:stretch}
+#title h1{font-size:1.5em;letter-spacing:.32em;margin:6vh 0 0;font-weight:800}
+#title .btn{min-height:56px;font-size:1.05em}
+.logo{width:112px;height:112px;margin:10px auto;border-radius:30px;display:grid;place-items:center;color:#fff;background:linear-gradient(145deg,var(--ac),#7a8fe0);box-shadow:0 16px 34px #e0566b44}
+.logo svg{width:60px;height:60px;stroke-width:1.7}
+@keyframes up{from{transform:translateY(100%)}}
+#perm{align-items:flex-end;padding:0;background:#0006;backdrop-filter:blur(6px);justify-content:center}
+.pcard{background:var(--bg1);max-width:520px;border-radius:28px 28px 0 0;padding:10px 20px calc(18px + env(safe-area-inset-bottom,0px));animation:up .38s cubic-bezier(.2,.8,.2,1);text-align:left;gap:12px}
+.pcard::before{content:"";width:40px;height:5px;border-radius:3px;background:#8886;margin:0 auto 4px}
+.pcard h2{text-align:left}
+.ring{margin:6px 0 0;width:68px;height:68px;border-radius:20px;background:linear-gradient(145deg,var(--ac),#7a8fe0);color:#fff}.ring::before{display:none}.ring svg{width:34px;height:34px}
+.pcard li{background:#8881;border-radius:14px}.pcard li::before{content:"";display:inline-block;width:8px;height:8px;border-radius:50%;background:var(--ac);margin-right:10px}
+.chip{align-self:flex-start}
+#top .btn{min-height:44px;padding:0 16px 0 10px;display:flex;align-items:center;gap:2px;backdrop-filter:blur(12px)}#top .btn svg{width:20px}
+#note{backdrop-filter:blur(12px);border-radius:999px;padding:8px 14px}
+#msg{text-align:left;border-radius:20px;backdrop-filter:blur(14px);box-shadow:0 8px 24px #0002;padding:10px 16px 12px}
+#msg::before{content:"SANTA";display:block;font-size:.62em;letter-spacing:.2em;opacity:.55;margin-bottom:2px;font-weight:800}
+#bot{display:flex;flex-direction:column;gap:10px;width:100%;max-width:560px;margin:0 auto;padding:0 12px}
+#chat input{box-shadow:0 8px 24px #0002;backdrop-filter:blur(14px)}
+#send,#mic{width:52px;min-width:52px;padding:0;display:grid;place-items:center;border-radius:50%}
+#mic.on{background:var(--ac);color:#fff}
+#dock{display:flex;background:var(--card);backdrop-filter:blur(16px);border-radius:24px;padding:6px;box-shadow:0 8px 24px #0002}
+.ib{flex:1;border:0;background:none;color:var(--ink);font:inherit;font-size:11px;font-weight:600;display:flex;flex-direction:column;align-items:center;gap:3px;padding:8px 0;border-radius:18px;min-height:56px;cursor:pointer}.ib:active{transform:scale(.95)}
+.ib.on{background:#e0566b22;color:var(--ac)}
+[hidden]{display:none!important}
+#set{position:fixed;inset:0;z-index:8;display:flex;align-items:flex-end;justify-content:center;background:#0006;backdrop-filter:blur(6px)}
+#set .pcard{width:100%}#set h2{margin-bottom:2px}
+#note{max-width:48%;font-size:.78em;text-align:center}
+</style>
+</head>
+<body>
+<div id="snow" aria-hidden="true"></div>
+<div id="title">
+ <h1>SEASONAL<br>TALE</h1>
+ <div class="logo"><svg viewBox="0 0 24 24"><path d="M12 3v18M4.2 7.5l15.6 9M19.8 7.5l-15.6 9M12 3l-2 2M12 3l2 2M12 21l-2-2M12 21l2-2"/></svg></div>
+ <p>季節とともに、世界が変わる。<br><small>WINTER ・ AR SANTA</small></p>
+ <div style="flex:1"></div>
+ <button class="btn" id="start">はじめる</button>
+ <small>カメラを使います。映像は端末の外へ送られません。</small>
+</div>
+<div id="perm" hidden>
+ <div class="pcard" role="dialog" aria-labelledby="pt">
+  <div class="ring"><svg viewBox="0 0 24 24"><path d="M4 8h3l2-3h6l2 3h3v11H4z"/><circle cx="12" cy="13" r="3.5"/></svg></div>
+  <h2 id="pt">カメラを使ってもいい？</h2>
+  <p>サンタさんを、あなたの部屋にまねきます。</p>
+  <ul><li>映像は端末の中だけで使われます</li><li>録画・保存・送信はしません</li><li>このページを使っている間だけ</li></ul>
+  <span class="chip" id="chip" data-s="prompt">確認中…</span>
+  <div id="deny" hidden>カメラがブロックされています。ブラウザのアドレスバーの鍵（設定）アイコンから「カメラ」を許可して、もう一度ためしてください。</div>
+  <button class="btn" id="allow">使用中のみ許可してはじめる</button>
+  <button class="btn alt" id="nocam">カメラなしで3D表示</button>
+  <button class="lnk" id="pback">あとで</button>
+ </div>
+</div>
+<div id="stage" hidden>
+ <video id="cam" playsinline muted autoplay hidden></video>
+ <canvas id="cv"></canvas>
+ <div id="set" hidden><div class="pcard" role="dialog" aria-label="設定"><h2>設定</h2>
+ <button class="btn alt" id="vrmb">VRMファイルを読み込む</button><input type="file" id="vrmf" accept=".vrm,.glb" hidden>
+ <button class="btn alt" id="vrmr">初期のサンタにもどす</button>
+ <button class="btn alt" id="seb">ピロピロ音：ON</button>
+ <button class="btn" id="setx">とじる</button></div></div>
+<div id="msg"></div>
+ <div id="ui"><div id="top" style="position:absolute;display:flex;left:0;right:0"><button class="btn alt" id="back"><svg viewBox="0 0 24 24"><path d="M15 5l-7 7 7 7"/></svg>もどる</button><span id="note"></span><button class="btn alt" id="gear" aria-label="設定"><svg viewBox="0 0 24 24"><path d="M4 7h9M19 7h1M4 17h1M11 17h9"/><circle cx="16" cy="7" r="2.5"/><circle cx="8" cy="17" r="2.5"/></svg></button></div></div>
+ <div id="ui" style="top:auto;bottom:0;padding-bottom:calc(14px + env(safe-area-inset-bottom,0px))"><div id="bot"><div id="chat"><input id="say" maxlength="80" placeholder="サンタに話しかけてみよう" autocomplete="off"><button class="btn" id="send" aria-label="送る"><svg viewBox="0 0 24 24"><path d="M12 19V5M6 11l6-6 6 6"/></svg></button><button class="btn alt" id="mic" aria-label="声で話す"><svg viewBox="0 0 24 24"><rect x="9" y="3" width="6" height="12" rx="3"/><path d="M5 11a7 7 0 0 0 14 0M12 18v3"/></svg></button></div><div id="dock"><button class="ib" id="camb"><svg viewBox="0 0 24 24"><path d="M4 8h3l2-3h6l2 3h3v11H4z"/><circle cx="12" cy="13" r="3.5"/></svg><span>カメラ</span></button><button class="ib" id="walk"><svg viewBox="0 0 24 24"><path d="M5 12h14M13 6l6 6-6 6"/></svg><span>歩く</span></button><button class="ib" id="sm"><svg viewBox="0 0 24 24"><path d="M5 12h14"/></svg><span>小さく</span></button><button class="ib" id="lg"><svg viewBox="0 0 24 24"><path d="M12 5v14M5 12h14"/></svg><span>大きく</span></button></div></div></div>
+</div>
+<script type="importmap">{"imports":{"three":"https://cdn.jsdelivr.net/npm/three@0.160.1/build/three.module.js","three/addons/":"https://cdn.jsdelivr.net/npm/three@0.160.1/examples/jsm/","three/examples/jsm/":"https://cdn.jsdelivr.net/npm/three@0.160.1/examples/jsm/","@pixiv/three-vrm":"https://cdn.jsdelivr.net/npm/@pixiv/three-vrm@3.1.0/lib/three-vrm.module.min.js"}}</script>
+<script type="module">
+/* GitHubに上げたら、ここにVRMのURLを入れる（同じGitHub Pagesから配信する場合は "./models/santa.vrm" など） */
+const SANTA_VRM_URL="./models/santa.vrm";
+const AI_URL="https://text.pollinations.ai/openai";
+const SYSTEM="あなたはクリスマスの村に住むサンタクロースです。小学生と話しています。やさしく、日本語で1〜2文、60字以内で答えます。難しい話や怖い話、個人情報（名前・住所・学校）を聞くこと、危険や大人向けの話題はやさしくそらして、クリスマスや冬の楽しい話にもどします。";
+const FALL=["ホーホーホー！今日はなにをして遊んだのかな？","いい子にしていると、プレゼントがふえるかもしれないよ","むかし、トナカイのルルとそらを飛んだんだ。きもちよかったよ！","雪だるまを作るときは、まるい雪玉からだよ","メリークリスマス！きみと話せてうれしいな"];
+const THREE=await import("three").catch(()=>null);
+let camErr="";
+const ERR={NotAllowedError:"カメラが許可されませんでした。ブラウザの設定で許可してから、もう一度ためしてください。",NotFoundError:"カメラが見つかりません。",NotReadableError:"ほかのアプリがカメラを使っています。",x:"カメラを使えませんでした。この画面では制限されることがあります。ブラウザでページを直接開いてください。"};
+const $=id=>document.getElementById(id);
+const sn=$("snow");for(let i=0;i<16;i++){const e=document.createElement("i");e.style.left=Math.random()*100+"%";e.style.fontSize=(10+Math.random()*16)+"px";e.style.animationDuration=(7+Math.random()*9)+"s";e.style.animationDelay=(-Math.random()*12)+"s";sn.appendChild(e)}
+const LINES=["メリークリスマス！","いい子にしてたかな？","プレゼントはもうすぐだよ","ホーホーホー！","外は雪かな？"];
+let stream=null,raf=0,renderer=null,state=null;
+
+function showNote(t){$("note").textContent=t}
+let blipCtx=null,talking=false,talkId=0,SE=true;
+function blip(){if(!SE)return;try{blipCtx=blipCtx||new(window.AudioContext||window.webkitAudioContext)();const o=blipCtx.createOscillator(),g=blipCtx.createGain(),n=blipCtx.currentTime;o.type="square";o.frequency.value=420+Math.random()*520;g.gain.setValueAtTime(.04,n);g.gain.exponentialRampToValueAtTime(.001,n+.07);o.connect(g);g.connect(blipCtx.destination);o.start(n);o.stop(n+.08)}catch(e){}}
+async function say(t){const id=++talkId,m=$("msg");m.style.display="block";m.textContent="";talking=true;
+ for(let i=0;i<t.length;i++){if(id!==talkId)return;m.textContent+=t[i];if(i%2===0&&!/[\s、。！？!?…]/.test(t[i]))blip();await new Promise(r=>setTimeout(r,55))}
+ talking=false;clearTimeout(say.t);say.t=setTimeout(()=>{if(id===talkId)m.style.display="none"},4500+t.length*60)}
+function think(){const id=++talkId,m=$("msg");m.style.display="block";talking=false;state.think=true;let n=0;(async()=>{while(id===talkId&&state.think){m.textContent="…".repeat(n%3+1);blip();n++;await new Promise(r=>setTimeout(r,380))}})()}
+const hist=[];
+async function ask(text){text=text.trim().slice(0,80);if(!text||!state||state.busy)return;state.busy=true;hist.push({role:"user",content:text});think();
+ let ans=null;try{const c=new AbortController(),to=setTimeout(()=>c.abort(),15000);
+  const r=await fetch(AI_URL,{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify({model:"openai",messages:[{role:"system",content:SYSTEM},...hist.slice(-6)],max_tokens:150}),signal:c.signal});clearTimeout(to);
+  const j=await r.json();ans=j.choices&&j.choices[0].message.content}catch(e){}
+ if(!ans||typeof ans!=="string")ans=FALL[Math.floor(Math.random()*FALL.length)];
+ ans=ans.trim().slice(0,120);hist.push({role:"assistant",content:ans});state.think=false;state.busy=false;state.waveT=1.2;await say(ans)}
+
+function buildSanta(){
+ const g=new THREE.Group(),L=c=>new THREE.MeshLambertMaterial({color:c});
+ const add=(geo,c,x,y,z,p)=>{const m=new THREE.Mesh(geo,L(c));m.position.set(x,y,z);(p||g).add(m);return m};
+ const red=0xd8334a,white=0xffffff,skin=0xffd9b8,dark=0x2a2a3a;
+ add(new THREE.CylinderGeometry(.5,.7,1.1,20),red,0,0,0);
+ add(new THREE.CylinderGeometry(.62,.62,.12,20),dark,0,-.05,0);
+ add(new THREE.SphereGeometry(.38,20,16),skin,0,.85,0);
+ add(new THREE.SphereGeometry(.3,16,12),white,0,.66,.2).scale.set(1.05,1,.6);
+ add(new THREE.SphereGeometry(.05,8,8),dark,-.13,.92,.34);add(new THREE.SphereGeometry(.05,8,8),dark,.13,.92,.34);
+ add(new THREE.SphereGeometry(.07,8,8),0xf08090,0,.82,.38);
+ add(new THREE.ConeGeometry(.4,.7,20),red,0,1.3,0);
+ add(new THREE.CylinderGeometry(.42,.42,.12,20),white,0,1.02,0);
+ add(new THREE.SphereGeometry(.12,10,10),white,0,1.68,0);
+ const arm=s=>{const p=new THREE.Group();p.position.set(s*.62,.4,0);g.add(p);add(new THREE.CylinderGeometry(.12,.12,.7,12),red,0,-.3,0,p);add(new THREE.SphereGeometry(.15,10,10),white,0,-.72,0,p);return p};
+ const leg=s=>{const p=new THREE.Group();p.position.set(s*.25,-.55,0);g.add(p);add(new THREE.CylinderGeometry(.17,.17,.55,12),0x35457a,0,-.27,0,p);add(new THREE.BoxGeometry(.3,.18,.45),dark,0,-.6,.07,p);return p};
+ g.userData={armL:arm(-1),armR:arm(1),legL:leg(-1),legR:leg(1)};
+ return g}
+
+async function getCam(){if(stream)return stream;try{if(!navigator.mediaDevices||!navigator.mediaDevices.getUserMedia)throw 0;stream=await navigator.mediaDevices.getUserMedia({video:{facingMode:{ideal:"environment"}},audio:false});return stream}catch(e){camErr=e&&e.name||"x";return null}}
+async function attachCam(){const v=$("cam");v.srcObject=stream;v.hidden=false;await v.play().catch(()=>{})}
+function updCamBtn(){const b=$("camb");b.classList.toggle("on",!!stream);b.querySelector("span").textContent=stream?"カメラON":"カメラOFF"}
+async function permState(){try{return (await navigator.permissions.query({name:"camera"})).state}catch(e){return "prompt"}}
+const CHIP={granted:"許可ずみ",denied:"ブロック中",prompt:"まだ許可していません"};
+async function showPerm(){$("perm").hidden=false;const s=await permState();const c=$("chip");c.dataset.s=s;c.textContent=CHIP[s]||CHIP.prompt;$("deny").hidden=s!=="denied";$("allow").textContent=s==="granted"?"カメラをつかってはじめる":s==="denied"?"もう一度ためす":"使用中のみ許可してはじめる"}
+async function startAR(useCam){
+ $("title").hidden=true;$("perm").hidden=true;$("stage").hidden=false;
+ if(!THREE){showNote("3Dライブラリを読み込めませんでした。通信を確認してください");return}
+ const video=$("cam");
+ if(useCam&&stream){await attachCam();showNote("カメラON：サンタをドラッグ／タップ")}else showNote("3D表示：下のカメラボタンでカメラをONにできます");updCamBtn();
+ const cv=$("cv");
+ renderer=new THREE.WebGLRenderer({canvas:cv,alpha:true,antialias:true});renderer.setPixelRatio(Math.min(2,devicePixelRatio||1));
+ const scene=new THREE.Scene(),cam=new THREE.PerspectiveCamera(50,1,.1,50);cam.position.set(0,1,5);cam.lookAt(0,-.2,0);
+ scene.add(new THREE.AmbientLight(0xffffff,1.3));const dl=new THREE.DirectionalLight(0xffffff,1.8);dl.position.set(2,4,5);scene.add(dl);
+ const santa=new THREE.Group();santa.position.y=-.2;scene.add(santa);
+ state={walk:false,dir:1,scale:1,waveT:3,think:false,busy:false};setTimeout(()=>say("ホーホーホー！メリークリスマス。話しかけてね！"),600);
+ const size=()=>{const w=innerWidth,h=innerHeight;renderer.setSize(w,h,false);cam.aspect=w/h;cam.updateProjectionMatrix()};size();addEventListener("resize",size);state.size=size;
+ const prim=buildSanta(),U=prim.userData,clock=new THREE.Clock(),K={wv:0,th:0,ww:0};santa.add(prim);let t=0,vrm=null;
+ const sc=document.createElement("canvas");sc.width=sc.height=128;const sx=sc.getContext("2d"),gr=sx.createRadialGradient(64,64,4,64,64,62);gr.addColorStop(0,"rgba(0,0,0,.5)");gr.addColorStop(1,"rgba(0,0,0,0)");sx.fillStyle=gr;sx.fillRect(0,0,128,128);
+ const shadow=new THREE.Mesh(new THREE.PlaneGeometry(2,2),new THREE.MeshBasicMaterial({map:new THREE.CanvasTexture(sc),transparent:true,depthWrite:false}));shadow.rotation.x=-Math.PI/2;shadow.position.y=-1.24;santa.add(shadow);
+ const B=n=>vrm.humanoid.getNormalizedBoneNode(n);
+ const loop=()=>{const dt=Math.min(.05,clock.getDelta());t+=dt;const w=state.walk;
+  state.waveT=Math.max(0,state.waveT-dt);
+  const lp=(a,b,k)=>a+(b-a)*Math.min(1,dt*k);
+  K.wv=lp(K.wv,state.waveT>0?1:0,6);K.th=lp(K.th,state.think?1:0,4);K.ww=lp(K.ww,w?1:0,5);
+  const s6=Math.sin(t*6)*K.ww,br=Math.sin(t*1.4);
+  if(vrm){const R=B("rightUpperArm"),Lm=B("leftUpperArm"),RL=B("rightLowerArm"),LL=B("leftLowerArm"),UL=B("leftUpperLeg"),UR=B("rightUpperLeg"),sp=B("spine"),ch=B("chest"),hd=B("head");
+   if(R){R.rotation.z=1.2*(1-K.wv)-1.1*K.wv+br*.02;R.rotation.x=-s6*.5}
+   if(Lm){Lm.rotation.z=-1.2-br*.02;Lm.rotation.x=s6*.5}
+   if(RL)RL.rotation.z=-.1*(1-K.wv)+K.wv*(-.3+Math.sin(t*9)*.5);if(LL)LL.rotation.z=.1;
+   if(UL)UL.rotation.x=s6*.6;if(UR)UR.rotation.x=-s6*.6;
+   if(sp)sp.rotation.x=br*.015;if(ch)ch.rotation.x=br*.025;
+   if(hd){hd.rotation.y=Math.sin(t*.5)*.1*(1-K.th);hd.rotation.x=Math.sin(t*.8)*.03+K.th*.12;hd.rotation.z=K.th*.22}
+   const em=vrm.expressionManager;if(em){const bt=t%3.6;em.setValue("blink",bt<.12?Math.sin(bt/.12*Math.PI):0);em.setValue("aa",talking?Math.abs(Math.sin(t*14))*.45:0);em.setValue("happy",.7)}
+   vrm.update(dt)}
+  else{U.armR.rotation.z=.12+K.wv*(2.2+Math.sin(t*8)*.35);U.armL.rotation.z=-.15+s6*.4;U.legL.rotation.x=s6*.6;U.legR.rotation.x=-s6*.6;prim.rotation.z=K.th*.12;prim.position.y=Math.abs(s6)*.04+br*.01}
+  if(w){santa.position.x+=state.dir*.012;if(Math.abs(santa.position.x)>1.4)state.dir*=-1;santa.rotation.y=state.dir*.6}else santa.rotation.y*=.9;
+  santa.scale.setScalar(state.scale);renderer.render(scene,cam);raf=requestAnimationFrame(loop)};
+ state.loadVRM=async buf=>{try{
+  const{GLTFLoader}=await import("three/addons/loaders/GLTFLoader.js");const{VRMLoaderPlugin,VRMUtils}=await import("@pixiv/three-vrm");
+  const ld=new GLTFLoader();ld.register(p=>new VRMLoaderPlugin(p));
+  const g=await new Promise((ok,ng)=>ld.parse(buf,"",ok,ng));const v=g.userData.vrm;if(!v)throw 0;VRMUtils.rotateVRM0(v);
+  v.scene.traverse(o=>{o.frustumCulled=false});
+  const b=new THREE.Box3().setFromObject(v.scene),s=2.8/(b.max.y-b.min.y);v.scene.scale.setScalar(s);v.scene.updateMatrixWorld(true);
+  v.scene.position.y=-1.4-new THREE.Box3().setFromObject(v.scene).min.y;
+  if(vrm)santa.remove(vrm.scene);santa.remove(prim);santa.add(v.scene);shadow.position.y=-1.4;vrm=v;try{v.expressionManager.setValue("happy",1)}catch(e){}
+  showNote("VRMのサンタを読み込みました");return true}catch(e){showNote("VRMを読み込めませんでした（VRM形式か確認）");return false}};
+ state.resetVRM=()=>{if(vrm){santa.remove(vrm.scene);vrm=null}santa.remove(prim);santa.add(prim);shadow.position.y=-1.24};
+ state.loadDef=()=>{if(SANTA_VRM_URL)fetch(SANTA_VRM_URL).then(r=>{if(!r.ok)throw 0;return r.arrayBuffer()}).then(state.loadVRM).catch(()=>showNote("models/santa.vrm が見つからないため仮のサンタです"))};state.loadDef();
+ loop();
+ const ray=new THREE.Raycaster(),pt=new THREE.Vector2();let drag=null;
+ const hit=e=>{pt.set(e.clientX/innerWidth*2-1,-(e.clientY/innerHeight)*2+1);ray.setFromCamera(pt,cam);return ray.intersectObject(santa,true).length>0};
+ const st=$("stage");
+ st.onpointerdown=e=>{if(e.target.closest("button"))return;if(hit(e))drag={x:e.clientX,y:e.clientY,sx:e.clientX,sy:e.clientY}};
+ st.onpointermove=e=>{if(!drag)return;const k=4.66/innerHeight;santa.position.x+=(e.clientX-drag.x)*k;santa.position.y-=(e.clientY-drag.y)*k;drag.x=e.clientX;drag.y=e.clientY};
+ st.onpointerup=e=>{if(drag&&Math.hypot(e.clientX-drag.sx,e.clientY-drag.sy)<8){state.waveT=2.5;say(LINES[Math.floor(Math.random()*LINES.length)])}drag=null};
+ state.santa=santa;
+}
+function stopAR(){cancelAnimationFrame(raf);if(stream){stream.getTracks().forEach(t=>t.stop());stream=null}
+ const v=$("cam");v.srcObject=null;v.hidden=true;if(renderer){renderer.dispose();renderer=null}
+ if(state&&state.size)removeEventListener("resize",state.size);
+ $("stage").hidden=true;$("title").hidden=false;$("msg").style.display="none"}
+
+$("start").onclick=showPerm;
+$("pback").onclick=()=>{$("perm").hidden=true;$("title").hidden=false};
+$("nocam").onclick=()=>startAR(false);
+$("allow").onclick=async()=>{const b=$("allow");b.disabled=true;b.textContent="許可を確認中…";const s=await getCam();b.disabled=false;if(s)startAR(true);else{await showPerm();const d=$("deny");d.hidden=false;d.textContent=ERR[camErr]||ERR.x}};
+$("camb").onclick=async()=>{if(stream){stream.getTracks().forEach(t=>t.stop());stream=null;const v=$("cam");v.srcObject=null;v.hidden=true;showNote("カメラOFF")}else{const s=await getCam();if(s){await attachCam();showNote("カメラON")}else showNote("カメラを使えませんでした（ブラウザの設定を確認）")}updCamBtn()};
+$("back").onclick=stopAR;
+const closeSet=()=>$("set").hidden=true;
+$("gear").onclick=()=>$("set").hidden=false;$("setx").onclick=closeSet;$("set").onclick=e=>{if(e.target.id==="set")closeSet()};
+$("vrmb").onclick=()=>$("vrmf").click();
+$("vrmf").onchange=async e=>{const f=e.target.files[0];e.target.value="";if(!f||!state||!state.loadVRM)return;closeSet();showNote("読み込み中…");await state.loadVRM(await f.arrayBuffer())};
+$("vrmr").onclick=()=>{if(state&&state.resetVRM){state.resetVRM();state.loadDef();closeSet()}};
+$("seb").onclick=()=>{SE=!SE;$("seb").textContent="ピロピロ音："+(SE?"ON":"OFF")};
+$("send").onclick=()=>{const v=$("say");const x=v.value;v.value="";ask(x)};
+$("say").onkeydown=e=>{if(e.key==="Enter"&&!e.isComposing){e.preventDefault();$("send").click()}};
+$("mic").onclick=()=>{const SR=window.SpeechRecognition||window.webkitSpeechRecognition;if(!SR){showNote("このブラウザは音声入力に未対応です");return}const r=new SR();r.lang="ja-JP";r.onresult=e=>ask(e.results[0][0].transcript);r.onend=()=>$("mic").classList.remove("on");r.onerror=()=>showNote("聞き取れませんでした");$("mic").classList.add("on");try{r.start()}catch(e){}};
+$("walk").onclick=()=>{if(!state)return;state.walk=!state.walk;$("walk").classList.toggle("on",state.walk);$("walk").querySelector("span").textContent=state.walk?"止まる":"歩く"};
+$("sm").onclick=()=>{if(state)state.scale=Math.max(.4,state.scale-.15)};
+$("lg").onclick=()=>{if(state)state.scale=Math.min(1.8,state.scale+.15)};
+</script>
+</body>
+</html>
